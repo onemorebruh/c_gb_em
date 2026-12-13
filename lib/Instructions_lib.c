@@ -9,6 +9,91 @@ Registers& registers = Registers::getInstance();
 Memory& memory = Memory::getInstance();
 CPU& cpu = CPU::getInstance();
 
+static unsigned char inc(unsigned char value){
+    if((value & 0x0F) == 0x0F) {
+        registers.half_carry_turn_on();
+    } else{
+        registers.half_carry_turn_off();
+    }
+
+    value++;
+
+    if(value){
+        registers.zero_turn_off();
+    } else {
+        registers.zero_turn_on();
+    }
+
+    registers.substraction_turn_off();
+
+    return value;
+};
+static unsigned char dec(unsigned char value){
+    if(value & 0x0F) {
+        registers.half_carry_turn_off();
+    } else{
+        registers.half_carry_turn_on();
+    }
+
+    value--;
+
+    if(value){
+        registers.zero_turn_off();
+    } else {
+        registers.zero_turn_on();
+    }
+
+    registers.substraction_turn_on();
+
+    return value;
+};
+static void add_8b(unsigned char *destination, unsigned char value){
+    unsigned int result = *destination + value;
+
+    if(result & 0xFF00){
+        registers.carry_turn_on();
+    }else {
+        registers.carry_turn_off();
+    }
+
+    *destination = (unsigned char)(result & 0xFF);
+
+    if(*destination){
+        registers.zero_turn_off();
+    } else {
+        registers.zero_turn_on();
+    }
+
+    if(((*destination * 0x0F) + (value & 0x0F)) > 0x0F){
+        registers.half_carry_turn_on();
+    } else {
+        registers.half_carry_turn_off();
+    }
+
+    registers.substraction_turn_off();
+};
+
+static void add_16b(unsigned short *destination, unsigned short value){
+    unsigned int result = *destination + value;
+
+    if(result & 0xFFFF0000){
+        registers.carry_turn_on();
+    }else {
+        registers.carry_turn_off();
+    }
+
+
+    if(((*destination & 0x0FFF) + (value & 0x0FFF)) > 0x0FFF){
+        registers.half_carry_turn_on();
+    } else {
+        registers.half_carry_turn_off();
+    }
+    
+    *destination = (unsigned short)(result & 0xFFFF);
+
+    registers.substraction_turn_off();
+};
+
 //0x00
 void NOP(){
     return;
@@ -23,10 +108,10 @@ void LD_BCP_A(void) { memory.writeByte(registers.bc, registers.a);}
 void INC_BC(void) { registers.bc++; }
 
 //0x04
-void INC_B(void) { registers.b++; }
+void INC_B(void) { registers.b = inc(registers.b); }
 
 //0x05
-void DEC_B(void) { registers.b--; }
+void DEC_B(void) { registers.b = dec(registers.b); }
 
 //0x06
 void LD_B_N(unsigned char operand) { registers.b = operand; }
@@ -53,8 +138,7 @@ void LD_NNP_SP(unsigned short operand) {
 
 //0x09
 void ADD_HL_BC(void){
-    //add2()
-    registers.hl = registers.hl + registers.bc;
+    add_16b(&registers.hl, registers.bc);
 }
 
 //0x0A
@@ -69,14 +153,12 @@ void DEC_BC(void){
 
 //0x0C
 void INC_C (void){
-    //inc()
-    registers.c++;
+    registers.c = inc(registers.c);
 }
 
 //0x0D
 void DEC_C(void){
-    //dec()
-    registers.c--;
+    registers.c = dec(registers.c);
 }
 
 //0x0E
@@ -123,14 +205,12 @@ void INC_DE(void) {
 
 //0x14
 void INC_D(void){
-    //inc();
-    registers.d++;
+    registers.d = inc(registers.d);
 }
 
 //0x15
 void DEC_D(void){
-    //dec();
-    registers.d--;
+    registers.d = dec(registers.d);
 }
 
 //0x16
@@ -162,8 +242,8 @@ void JR_N(unsigned char operand){
 
 //0x19
 void ADD_HL_DE(void) {
-    registers.hl += registers.de;
-    //add2(&registers.hl, registers.de);
+    //registers.hl += registers.de;
+    add_16b(&registers.hl, registers.de);
 }
 
 //0x1A
@@ -178,14 +258,12 @@ void DEC_DE(void){
 
 //0x1C
 void INC_E(void) {
-    registers.e++;
-    //inc();
+    registers.e = inc(registers.e);
 }
 
 //0x1D
 void DEC_E(void) {
-    registers.e--;
-    //dec();
+    registers.e = dec(registers.e);
 }
 
 //0x1E
@@ -195,7 +273,7 @@ void LD_E_N(unsigned char operand){
 
 //0x1F
 void RRA(void){
-    int carry = registers.get_carry();
+    int carry = registers.get_carry() << 7;
     if(registers.a & 0b00000001){
         registers.carry_turn_on();
     } else{
@@ -236,13 +314,13 @@ void INC_HL(void){
 
 //0x24
 void INC_H(void){
-    registers.hl++;//inc
+    registers.h = inc(registers.h);
 }
 
 
 //0x25
 void DEC_H(void){
-    registers.hl--;//dec
+    registers.h = dec(registers.h);
 }
 
 //0x26
@@ -299,7 +377,7 @@ void JR_Z_N(unsigned char operand){
 
 //0x29
 void ADD_HL_HL(void){
-    //add2(&registers.hl, registers.hl);
+    add_16b(&registers.hl, registers.hl);
 }
 
 //0x2A
@@ -314,12 +392,12 @@ void DEC_HL(void) {
 
 //0x2C
 void INC_L(void){
-    registers.l++;//inc()
+    registers.l = inc(registers.l);
 }
 
 //0x2D
 void DEC_L(void){
-    registers.l--;// dec() 
+    registers.l = dec(registers.l);
 }
 
 //0x2E

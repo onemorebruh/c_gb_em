@@ -23,30 +23,30 @@ class Memory{
 		};
 
         void writeByte(unsigned short address, unsigned char value){
-            if((0xA000 < address)&&(address < 0xBFFF)){
+            if((0xA000 <= address)&&(address <= 0xBFFF)){
                 //sram
                 this->sram[address - 0xA000] = value;
 
-            } else if ((0x8000 < address)&&(address < 0x9FFF)){
+            } else if ((0x8000 <= address)&&(address <= 0x9FFF)){
                 //vram
                 this->vram[address - 0x8000] = value;
                 if(address <= 0x97FF){
                     //updateTile(address, value); TODO implement
                 }
 
-            } else if ((0xC000 < address)&&(address < 0xDFFF)){
+            } else if ((0xC000 <= address)&&(address <= 0xDFFF)){
                 //wram
                 this->wram[address - 0xC000] = value;
 
-            } else if ((0xE000 < address)&&(address < 0xFDFF)){
+            } else if ((0xE000 <= address)&&(address <= 0xFDFF)){
                 //wram mirror
                 this->wram[address - 0xE000] = value;
 
-            } else if ((0xFE00 < address)&&(address < 0xFEFF)){
+            } else if ((0xFE00 <= address)&&(address <= 0xFEFF)){
                 //oam
                 this->oam[address - 0xFE00] = value;
 
-            } else if ((0xFF80 < address)&&(address < 0xFFFE)){
+            } else if ((0xFF80 <= address)&&(address <= 0xFFFE)){
                 //hram
                 this->hram[address - 0xFF80] = value;
 
@@ -80,30 +80,30 @@ class Memory{
                 //cart
                 return this->cart[address];
 
-            } else if((0xA000 < address)&&(address < 0xBFFF)){
+            } else if((0xA000 <= address)&&(address <= 0xBFFF)){
                 //sram
                 return this->sram[address - 0xA000];
 
-            } else if ((0x8000 < address)&&(address < 0x9FFF)){
+            } else if ((0x8000 <= address)&&(address <= 0x9FFF)){
                 //vram
                 return this->vram[address - 0x8000];
 
-            } else if ((0xC000 < address)&&(address < 0xDFFF)){
+            } else if ((0xC000 <= address)&&(address <= 0xDFFF)){
                 //wram
                 return this->wram[address - 0xC000];
 
-            } else if ((0xE000 < address)&&(address < 0xFDFF)){
+            } else if ((0xE000 <= address)&&(address <= 0xFDFF)){
                 //wram mirror
                 return this->wram[address - 0xE000];
 
-            } else if ((0xFE00 < address)&&(address < 0xFEFF)){
+            } else if ((0xFE00 <= address)&&(address <= 0xFEFF)){
                 //oam
                 return this->oam[address - 0xFE00];
 
-            } else if ((0xFF80 < address)&&(address < 0xFFFE)){
+            } else if ((0xFF80 <= address)&&(address <= 0xFFFE)){
                 //hram
                 return this->hram[address - 0xFF80];
-            } else if ((0xFF00 < address)&&(address < 0xFF7f)){
+            } else if ((0xFF00 <= address)&&(address <= 0xFF7f)){
                 //i/o
                 return this->io[address - 0xff00];
             }
